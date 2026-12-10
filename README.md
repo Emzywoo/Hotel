@@ -20,7 +20,7 @@ npm run typecheck
 npm run start
 ```
 
-Vercel can deploy this repository with the Next.js preset and the root directory set to the repository root. The demonstration needs no secrets, reservation backend or Maps API key. The site sets noindex metadata while it is an unofficial proposal.
+Vercel can deploy this repository with the Next.js preset and the root directory set to the repository root. The default demonstration needs no secrets, reservation backend or Maps API key. The site sets noindex metadata while it is an unofficial proposal.
 
 ## Research and content provenance
 
@@ -48,3 +48,17 @@ The lobby is a generated architectural concept for this proposal. The remaining 
 The property information, verified facilities, directions, imagery and room presentation are defined in [lib/hotel.ts](lib/hotel.ts). The telephone link uses the public listing. A WhatsApp link appears after a confirmed number is supplied there. The map embed loads after a visitor requests it. The enquiry form previews and copies a draft in the browser without submitting, storing or charging anything.
 
 For an authorized launch, ask management to confirm the property details and room inventory, and obtain permission for any replacement hotel photographs. Update the site’s proposal and indexing metadata once management approves publication.
+
+## Reservation and checkout demonstration
+
+Visit `/book` or choose a concept on the Rooms page. Visitors can choose dates and guests, use sample guest details, review the stay, simulate payment and view a sample receipt. The walkthrough keeps entries in the current tab and clears them on reload. The separate contact enquiry still creates a copyable draft.
+
+The ₦100 test amount is for demonstrating checkout. The walkthrough creates no inventory hold, payment, saved reservation or confirmation email.
+
+### Optional hosted test checkout
+
+To demonstrate Paystack's hosted test checkout, set `PAYSTACK_TEST_SECRET_KEY` to a Paystack test secret in Vercel. Live keys are rejected. Set `BOOKING_DEMO_ORIGIN` to the site's origin if visitors use a custom domain. Otherwise the Vercel deployment URL is used. For local testing, set the origin to `http://localhost:3000`.
+
+Checkout uses a fixed sample email and a server-set amount. The server checks the Paystack transaction status, test mode, reference, amount, currency and sample email before showing a verified test receipt. The site forwards no guest form data to Paystack.
+
+Real reservations require approved room inventory and rates, an authorized hotel merchant account, persistent booking records, a verified payment webhook and agreed cancellation, refund and confirmation procedures.

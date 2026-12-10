@@ -22,7 +22,7 @@ export function SiteHeader() {
             <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}>{label}</Link>
           ))}
         </nav>
-        <div className="desktop-enquire"><MagneticLink href="/contact#enquire" variant="outline">Enquire</MagneticLink></div>
+        <div className="desktop-enquire"><MagneticLink href="/book" variant="outline">Book a stay</MagneticLink></div>
         <button type="button" className="icon-button menu-toggle" aria-label="Open navigation" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
           <Menu size={25} strokeWidth={1.45} />
         </button>
@@ -39,7 +39,7 @@ export function SiteHeader() {
               {label}<ArrowUpRight size={22} strokeWidth={1.2} />
             </Link>
           ))}
-          <Link href="/contact#enquire" className="mobile-enquire" onClick={closeMenu}>Enquire<ArrowUpRight size={22} strokeWidth={1.2} /></Link>
+          <Link href="/book" className="mobile-enquire" onClick={closeMenu}>Book a stay<ArrowUpRight size={22} strokeWidth={1.2} /></Link>
         </nav>
         <p className="mobile-menu-location">Asaba, Delta State</p>
       </dialog>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { MapPin, MessageCircle, Phone, ArrowUpRight } from "lucide-react";
 import { PageHeading } from "@/components/editorial";
 import { Enquiry } from "@/components/enquiry";
@@ -42,6 +43,7 @@ export default function ContactPage() {
                   </li>
                 ))}
               </ul>
+              <Link href="/book" className="text-link">Try the booking demo <ArrowUpRight size={16} /></Link>
             </section>
             <Enquiry />
           </div>

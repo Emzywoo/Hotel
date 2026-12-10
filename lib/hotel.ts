@@ -66,11 +66,13 @@ export const hotel: {
 
 export const roomConcepts = [
   {
+    id: "classic",
     name: "The Classic",
     description: "Soft neutrals and clean lines set the tone for a quiet night in.",
     photos: [photos.room, photos.detail],
   },
   {
+    id: "suite",
     name: "The Suite",
     description: "Rich textures and an inviting sitting area offer a slower pace.",
     photos: [photos.suite, photos.lounge],

@@ -16,6 +16,7 @@ export function SiteFooter() {
             {navigation.map(({ href, label }) => <Link href={href} key={href}>{label}</Link>)}
           </nav>
           <div className="footer-action">
+            <Link href="/book">Book a stay <ArrowUpRight size={15} /></Link>
             <Link href="/contact#enquire">Stay enquiries <ArrowUpRight size={15} /></Link>
             <a href={hotel.maps} target="_blank" rel="noreferrer">Find Sants Hotel <ArrowUpRight size={15} /></a>
             {hotel.telephone && <a href={`tel:${hotel.telephone.replace(/\s/g, "")}`}>{hotel.telephone}</a>}

@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type Photo } from "@/lib/hotel";
 
-export function RoomCard({ name, description, photos }: { name: string; description: string; photos: Photo[] }) {
+export function RoomCard({ id, name, description, photos }: { id: string; name: string; description: string; photos: Photo[] }) {
   const [index, setIndex] = useState(0);
   const reducedMotion = useReducedMotion();
   const photo = photos[index];
@@ -36,6 +37,7 @@ export function RoomCard({ name, description, photos }: { name: string; descript
         <div>
           <h3>{name}</h3>
           <p>{description}</p>
+          <Link href={`/book?room=${id}`} className="text-link room-reservation">Select {name} <ArrowUpRight size={15} /></Link>
         </div>
         <div className="room-controls" aria-label={`${name} images`}>
           <span className="sr-only" aria-live="polite">Image {index + 1} of {photos.length}</span>

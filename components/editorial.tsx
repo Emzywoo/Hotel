@@ -41,7 +41,7 @@ export function Introduction() {
         <div className="intro-copy" data-reveal>
           <p className="eyebrow section-label" data-stagger>A welcome to Asaba</p>
           <h2 data-stagger>Make yourself <em>at home.</em></h2>
-          <p data-stagger>A first look at a proposed online home for {hotel.name} in Asaba. Explore the accommodation concepts and see how a stay enquiry could work.</p>
+          <p data-stagger>A first look at a proposed online home for {hotel.name} in Asaba. Explore the accommodation concepts and try the reservation and checkout demo.</p>
           <Link href="/about" className="text-link" data-stagger>About Sants <ArrowUpRight size={16} /></Link>
         </div>
         <EditorialImage photo={photos.lounge} />
@@ -55,10 +55,10 @@ export function StayInvitation() {
     <section className="invitation">
       <div className="shell invitation-inner" data-reveal>
         <div>
-          <p className="eyebrow section-label">Stay enquiries</p>
+          <p className="eyebrow section-label">Reservations</p>
           <h2>Planning a visit <em>to Asaba?</em></h2>
         </div>
-        <MagneticLink href="/contact#enquire">Try the enquiry form</MagneticLink>
+        <MagneticLink href="/book">Try the booking demo</MagneticLink>
       </div>
     </section>
   );
