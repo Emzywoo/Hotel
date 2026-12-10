@@ -1,2 +1,50 @@
-# Hotel
-Shi
+# Sants Hotel website proposal
+
+An independent, unofficial demonstration for Sants Hotel in Asaba, Delta State, Nigeria. The site uses Next.js App Router, TypeScript, Tailwind CSS, GSAP ScrollTrigger, Motion and Lucide.
+
+## Run locally
+
+Requires Node.js 22 or later.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000. Run the production checks below.
+
+```sh
+npm run lint
+npm run build
+npm run typecheck
+npm run start
+```
+
+Vercel can deploy this repository with the Next.js preset and the root directory set to the repository root. The demonstration needs no secrets, reservation backend or Maps API key. The site sets noindex metadata while it is an unofficial proposal.
+
+## Research and content provenance
+
+Reviewed on 10 December 2026.
+
+- The [Google Business listing on Maps](https://www.google.com/maps?cid=1806486329332809888) identifies Sants Hotel at **1 Nwanze Onwusanya Street, off DLA Road, Umuagu, Asaba 320242, Delta, Nigeria** and lists **+234 805 279 1288**. The listing supplies the property pin and telephone link used on the site.
+- The listing contains a photograph of the building with Sants Hotel signage and a photograph of a guest room. Use the Maps listing to view the originals. The site uses illustrative imagery pending permission to republish property photographs.
+- [Facebook name search](https://www.facebook.com/public/Sants-Hotel), an [Instagram handle check](https://www.instagram.com/santshotel/) and targeted searches using the hotel name, address and phone did not identify an official social profile. Platform access limited independent confirmation. The listing supplies a telephone number, and a hotel-managed WhatsApp channel remains unverified.
+- [Hotels.ng’s Asaba directory](https://hotels.ng/hotels-in-delta/asaba) and a [Booking.com name search](https://www.booking.com/searchresults.en-gb.html?ss=Sants+Hotel+Asaba) did not yield a matching listing. Available facility, amenity and room-category details remain pending confirmation.
+
+### Image sources
+
+The lobby is a generated architectural concept for this proposal. The remaining images are locally hosted, cropped and transcoded from Unsplash under the [Unsplash License](https://unsplash.com/license), which allows commercial use. These are illustrative stock images.
+
+| Local asset | Source |
+| --- | --- |
+| `lobby.webp` | Generated for this proposal |
+| `lounge.webp` | [Unsplash source](https://images.unsplash.com/photo-1611892440504-42a792e24d32) |
+| `room.webp` | [Unsplash source](https://images.unsplash.com/photo-1618773928121-c32242e63f39) |
+| `suite.webp` | [Unsplash source](https://images.unsplash.com/photo-1590490360182-c33d57733427) |
+| `detail.webp` | [Unsplash source](https://images.unsplash.com/photo-1566665797739-1674de7a421a) |
+
+## Content configuration
+
+The property information, verified facilities, directions, imagery and room presentation are defined in [lib/hotel.ts](lib/hotel.ts). The telephone link uses the public listing. A WhatsApp link appears after a confirmed number is supplied there. The map embed loads after a visitor requests it. The enquiry form previews and copies a draft in the browser without submitting, storing or charging anything.
+
+For an authorized launch, ask management to confirm the property details and room inventory, and obtain permission for any replacement hotel photographs. Update the site’s proposal and indexing metadata once management approves publication.
