@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, ShieldCheck } from "lucide-react";
 import { PageHeading } from "@/components/editorial";
-import { demoAmount } from "@/lib/booking-demo";
-import { isDemoReference, isTestCheckoutConfigured, verifyTestCheckout } from "@/lib/paystack-demo";
+import { formatNaira } from "@/lib/booking-demo";
+import { isTestCheckoutConfigured, quoteFromReference, verifyTestCheckout } from "@/lib/paystack-demo";
 
 export const metadata: Metadata = { title: "Test payment result" };
 
 export default async function PaymentPage({ searchParams }: PageProps<"/book/payment">) {
   const { reference, trxref } = await searchParams;
   const id = typeof reference === "string" ? reference : typeof trxref === "string" ? trxref : "";
-  const canVerify = isTestCheckoutConfigured() && isDemoReference(id);
+  const quote = quoteFromReference(id);
+  const canVerify = isTestCheckoutConfigured() && Boolean(quote);
   const verified = canVerify && await verifyTestCheckout(id).catch(() => false);
 
   return (
@@ -25,7 +26,7 @@ export default async function PaymentPage({ searchParams }: PageProps<"/book/pay
       />
       <section className="shell section-space" aria-label="Test payment result">
         <div className="booking-panel booking-return">
-          {verified && (
+          {verified && quote && (
             <>
               <div className="booking-payment-note">
                 <ShieldCheck size={24} strokeWidth={1.45} aria-hidden="true" />
@@ -33,7 +34,7 @@ export default async function PaymentPage({ searchParams }: PageProps<"/book/pay
               </div>
               <dl className="booking-review">
                 <div><dt>Test reference</dt><dd>{id}</dd></div>
-                <div><dt>Test amount</dt><dd>{demoAmount}</dd></div>
+                <div><dt>{quote.room.name} · {quote.nights} {quote.nights === 1 ? "night" : "nights"}</dt><dd>{formatNaira(quote.total)}</dd></div>
                 <div><dt>Amount charged</dt><dd>₦0</dd></div>
               </dl>
             </>

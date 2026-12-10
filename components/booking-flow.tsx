@@ -3,12 +3,16 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CreditCard, ShieldCheck } from "lucide-react";
-import { countNights, demoAmount, formatStayDate, getRoomConcept, hotelDate } from "@/lib/booking-demo";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, CreditCard, Landmark, LockKeyhole, ShieldCheck } from "lucide-react";
+import { countNights, demoQuote, formatNaira, formatStayDate, getRoomConcept, hotelDate, paymentMethods, type PaymentMethod } from "@/lib/booking-demo";
 import { roomConcepts } from "@/lib/hotel";
 
 const steps = ["Stay", "Guest", "Checkout", "Receipt"];
-const titles = ["Choose your stay", "Guest details", "Review and pay", "Sample receipt"];
+const titles = ["Choose your stay", "Guest details", "Payment details", "Sample receipt"];
+const paymentOptions = [
+  { id: "card", icon: CreditCard },
+  { id: "bank_transfer", icon: Landmark },
+] as const;
 
 export function BookingFlow({ initialRoom, hostedCheckout }: { initialRoom: string; hostedCheckout: boolean }) {
   const [step, setStep] = useState(0);
@@ -18,6 +22,7 @@ export function BookingFlow({ initialRoom, hostedCheckout }: { initialRoom: stri
   const [guests, setGuests] = useState("2");
   const [guestName, setGuestName] = useState("");
   const [email, setEmail] = useState("");
+  const [method, setMethod] = useState<PaymentMethod>("card");
   const [reference, setReference] = useState("");
   const [error, setError] = useState("");
   const [redirecting, setRedirecting] = useState(false);
@@ -25,6 +30,9 @@ export function BookingFlow({ initialRoom, hostedCheckout }: { initialRoom: stri
   const result = useRef<HTMLParagraphElement>(null);
   const room = getRoomConcept(roomId);
   const nights = countNights(arrival, departure);
+  const quote = demoQuote(roomId, nights);
+  const total = quote ? formatNaira(quote.total) : null;
+  const nightly = formatNaira(room.demoNightlyKobo);
 
   useEffect(() => {
     if (step > 0) heading.current?.focus();
@@ -55,7 +63,7 @@ export function BookingFlow({ initialRoom, hostedCheckout }: { initialRoom: stri
 
   function simulatePayment() {
     const id = crypto.getRandomValues(new Uint32Array(1))[0].toString(16).padStart(8, "0").toUpperCase();
-    setReference(`DEMO-${id}`);
+    setReference(`SANTS-DEMO-${id}`);
     goTo(3);
   }
 
@@ -63,7 +71,11 @@ export function BookingFlow({ initialRoom, hostedCheckout }: { initialRoom: stri
     setError("");
     setRedirecting(true);
     try {
-      const response = await fetch("/api/booking-demo", { method: "POST" });
+      const response = await fetch("/api/booking-demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ room: roomId, arrival, departure, method }),
+      });
       const { url } = await response.json() as { url?: string };
       if (!response.ok || !url) throw new Error();
       window.location.assign(url);
@@ -80,6 +92,7 @@ export function BookingFlow({ initialRoom, hostedCheckout }: { initialRoom: stri
     setGuests("2");
     setGuestName("");
     setEmail("");
+    setMethod("card");
     setReference("");
     goTo(0);
   }
@@ -125,7 +138,7 @@ export function BookingFlow({ initialRoom, hostedCheckout }: { initialRoom: stri
               <p>Use sample details for this walkthrough. These fields stay in this tab and no email is sent.</p>
               <label>Guest name<input type="text" value={guestName} onChange={(event) => setGuestName(event.target.value)} maxLength={100} autoComplete="off" required /></label>
               <label>Email address<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={254} autoComplete="off" required /></label>
-              <button type="button" className="text-link" onClick={() => { setGuestName("Sample Guest"); setEmail("guest@example.com"); setError(""); }}>Use sample guest</button>
+              <button type="button" className="text-link" onClick={() => { setGuestName("Adaeze Okafor"); setEmail("adaeze.okafor@example.com"); setError(""); }}>Use sample guest</button>
               <div className="booking-actions">
                 <button type="button" className="text-link" onClick={() => goTo(0)}><ArrowLeft size={16} /> Back</button>
                 <button type="submit" className="button button--gold">Review stay <ArrowRight size={16} /></button>
@@ -133,41 +146,63 @@ export function BookingFlow({ initialRoom, hostedCheckout }: { initialRoom: stri
             </form>
           )}
 
-          {step === 2 && (
+          {step === 2 && total && (
             <div className="booking-form">
-              <dl className="booking-review">
-                <div><dt>Guest</dt><dd>{guestName.trim()}</dd></div>
-                <div><dt>Email</dt><dd>{email}</dd></div>
-              </dl>
-              <div className="booking-payment-note">
-                <CreditCard size={22} strokeWidth={1.45} aria-hidden="true" />
+              <div className="checkout-guest">
                 <div>
-                  <strong>{demoAmount} test amount</strong>
-                  <p>This amount demonstrates checkout. Room rates and availability require confirmation from Sants Hotel.</p>
+                  <p className="eyebrow">Reservation guest</p>
+                  <strong>{guestName.trim()}</strong>
+                  <p>{email}</p>
                 </div>
+                <button type="button" className="text-link" disabled={redirecting} onClick={() => goTo(1)}>Edit guest</button>
               </div>
-              <div className="booking-actions">
-                <button type="button" className="text-link" disabled={redirecting} onClick={() => goTo(1)}><ArrowLeft size={16} /> Back</button>
-                <button type="button" className="button button--gold" disabled={redirecting} onClick={simulatePayment}>Simulate payment <ArrowRight size={16} /></button>
+
+              <fieldset className="payment-options" disabled={redirecting}>
+                <legend>Payment method</legend>
+                {paymentOptions.map(({ id, icon: Icon }) => (
+                  <label className="payment-option" key={id}>
+                    <input type="radio" name="payment-method" value={id} checked={method === id} onChange={() => setMethod(id)} />
+                    <span className="payment-option-icon"><Icon size={21} strokeWidth={1.6} aria-hidden="true" /></span>
+                    <span className="payment-option-copy">
+                      <strong>{paymentMethods[id].label}</strong>
+                      <span>{paymentMethods[id].detail}</span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+
+              <div className="checkout-details">
+                {method === "card"
+                  ? <><CreditCard size={17} aria-hidden="true" /><span>Demo card <span aria-hidden="true">····</span> 4081</span></>
+                  : <><Landmark size={17} aria-hidden="true" /><span>Bank transfer preview. No bank details are required.</span></>}
               </div>
-              {hostedCheckout && <button type="button" disabled={redirecting} className="text-link" onClick={openHostedCheckout}>{redirecting ? "Opening test checkout…" : "Open Paystack test checkout"} <ArrowUpRight size={16} /></button>}
+              <div className="checkout-mobile-total">
+                <span>{nightly} × {nights} {nights === 1 ? "night" : "nights"}</span><strong>{total}</strong>
+              </div>
+              <button type="button" className="button button--gold checkout-pay" disabled={redirecting} onClick={simulatePayment}>
+                Pay {total} <span className="checkout-pay-mode">Demo</span><ArrowRight size={18} aria-hidden="true" />
+              </button>
+              <p className="checkout-disclosure"><LockKeyhole size={15} aria-hidden="true" /> Preview only. No charge or room hold.</p>
+              {hostedCheckout && <button type="button" disabled={redirecting} className="text-link" onClick={openHostedCheckout}>{redirecting ? "Opening test checkout…" : "Try Paystack test checkout"} <ArrowUpRight size={16} /></button>}
             </div>
           )}
 
-          {step === 3 && (
-            <div className="booking-form">
+          {step === 3 && total && (
+            <div className="booking-form booking-receipt">
               <div className="booking-payment-note">
                 <ShieldCheck size={24} strokeWidth={1.45} aria-hidden="true" />
                 <div>
-                  <strong>Simulated payment complete</strong>
-                  <p>No charge was made, no reservation was created and no email was sent.</p>
+                  <strong>Demo payment complete</strong>
+                  <p>No charge was made and no room was reserved.</p>
                 </div>
               </div>
               <dl className="booking-review">
-                <div><dt>Demo reference</dt><dd>{reference}</dd></div>
+                <div><dt>Reference</dt><dd>{reference}</dd></div>
                 <div><dt>Guest</dt><dd>{guestName.trim()}</dd></div>
-                <div><dt>Test amount</dt><dd>{demoAmount}</dd></div>
-                <div><dt>Amount charged</dt><dd>₦0</dd></div>
+                <div><dt>Stay dates</dt><dd>{formatStayDate(arrival)} – {formatStayDate(departure)}</dd></div>
+                <div><dt>Payment method</dt><dd>{paymentMethods[method].label}</dd></div>
+                <div><dt>{room.name} · {nights} {nights === 1 ? "night" : "nights"}</dt><dd>{total}</dd></div>
+                <div><dt>Amount charged</dt><dd>{formatNaira(0)}</dd></div>
               </dl>
               <div className="booking-actions">
                 <button type="button" className="text-link" onClick={startOver}>Start again</button>
@@ -186,13 +221,20 @@ export function BookingFlow({ initialRoom, hostedCheckout }: { initialRoom: stri
           </div>
           <div className="booking-summary-inner">
             <p className="eyebrow section-label">Stay summary</p>
-            <h3 id="booking-summary-title">{room.name}</h3>
+            <div className="booking-summary-heading">
+              <h3 id="booking-summary-title">{room.name}</h3>
+              {(step === 1 || step === 2) && (
+                <button className="text-link" type="button" disabled={redirecting} onClick={() => goTo(0)}>Edit stay</button>
+              )}
+            </div>
             <dl>
               <div><dt>Check-in</dt><dd>{formatStayDate(arrival)}</dd></div>
               <div><dt>Check-out</dt><dd>{formatStayDate(departure)}</dd></div>
               <div><dt>Guests</dt><dd>{guests}</dd></div>
-              {nights > 0 && <div><dt>Length of stay</dt><dd>{nights} {nights === 1 ? "night" : "nights"}</dd></div>}
+              <div><dt>{quote ? `${nightly} × ${nights} ${nights === 1 ? "night" : "nights"}` : "Nightly rate"}</dt><dd>{total ?? nightly}</dd></div>
             </dl>
+            {total && <p className="booking-total"><span>Demo total <small>NGN</small></span><strong>{total}</strong></p>}
+            <p className="booking-rate-note">Illustrative rates. Contact Sants Hotel to confirm pricing and availability.</p>
           </div>
         </aside>
       </div>

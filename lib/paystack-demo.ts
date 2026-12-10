@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { DEMO_AMOUNT_KOBO } from "./booking-demo";
+import { countNights, demoQuote, hotelDate, isPaymentMethod } from "./booking-demo";
 
 const demoEmail = "reservation-demo@example.com";
-const referencePattern = /^sants-demo-[a-f0-9]{32}$/;
+const referencePattern = /^sants-demo-([a-z]+)-([1-9][0-9]{0,6})-[a-f0-9]{32}$/;
 
 function testCheckoutConfig() {
   const secret = process.env.PAYSTACK_TEST_SECRET_KEY?.trim();
@@ -23,8 +23,9 @@ export function isTestCheckoutConfigured() {
   return Boolean(testCheckoutConfig());
 }
 
-export function isDemoReference(reference: string) {
-  return referencePattern.test(reference);
+export function quoteFromReference(reference: string) {
+  const match = referencePattern.exec(reference);
+  return match ? demoQuote(match[1], Number(match[2])) : null;
 }
 
 async function paystackRequest<T>(path: string, secret: string, init: RequestInit = {}) {
@@ -39,16 +40,26 @@ async function paystackRequest<T>(path: string, secret: string, init: RequestIni
   return payload.data;
 }
 
-export async function initializeTestCheckout(origin: string | null) {
+export async function initializeTestCheckout(origin: string | null, input: unknown) {
   const config = testCheckoutConfig();
   if (!config || origin !== config.origin) return null;
 
-  const reference = `sants-demo-${randomUUID().replace(/-/g, "")}`;
+  if (typeof input !== "object" || input === null) return { status: 400 } as const;
+  const { room, arrival, departure, method } = input as Record<string, unknown>;
+  if (typeof room !== "string" || typeof arrival !== "string" || typeof departure !== "string" || !isPaymentMethod(method) || arrival < hotelDate()) {
+    return { status: 400 } as const;
+  }
+
+  const quote = demoQuote(room, countNights(arrival, departure));
+  if (!quote) return { status: 400 } as const;
+
+  const reference = `sants-demo-${quote.room.id}-${quote.nights}-${randomUUID().replace(/-/g, "")}`;
   const data = await paystackRequest<{ authorization_url: string; reference: string }>("initialize", config.secret, {
     method: "POST",
     body: JSON.stringify({
       email: demoEmail,
-      amount: DEMO_AMOUNT_KOBO,
+      amount: quote.total,
+      channels: [method],
       currency: "NGN",
       reference,
       callback_url: `${config.origin}/book/payment`,
@@ -59,12 +70,13 @@ export async function initializeTestCheckout(origin: string | null) {
   if (checkout.origin !== "https://checkout.paystack.com" || data.reference !== reference || checkout.username || checkout.password) {
     throw new Error("Unexpected Paystack test checkout.");
   }
-  return checkout.href;
+  return { status: 200, url: checkout.href } as const;
 }
 
 export async function verifyTestCheckout(reference: string) {
   const config = testCheckoutConfig();
-  if (!config || !isDemoReference(reference)) return false;
+  const quote = quoteFromReference(reference);
+  if (!config || !quote) return false;
 
   const data = await paystackRequest<{
     domain: string;
@@ -78,7 +90,7 @@ export async function verifyTestCheckout(reference: string) {
   return data.domain === "test"
     && data.status === "success"
     && data.reference === reference
-    && data.amount === DEMO_AMOUNT_KOBO
+    && data.amount === quote.total
     && data.currency === "NGN"
     && data.customer?.email === demoEmail;
 }

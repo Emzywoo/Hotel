@@ -53,12 +53,12 @@ For an authorized launch, ask management to confirm the property details and roo
 
 Visit `/book` or choose a concept on the Rooms page. Visitors can choose dates and guests, use sample guest details, review the stay, simulate payment and view a sample receipt. The walkthrough keeps entries in the current tab and clears them on reload. The separate contact enquiry still creates a copyable draft.
 
-The ₦100 test amount is for demonstrating checkout. The walkthrough creates no inventory hold, payment, saved reservation or confirmation email.
+The Classic (₦52,000 per night) and The Suite (₦78,000 per night) use illustrative rates informed by the range of public listings in [Asaba](https://hotels.ng/hotels-in-delta/asaba). They are demonstration prices. The walkthrough creates no inventory hold, payment, saved reservation or confirmation email.
 
 ### Optional hosted test checkout
 
 To demonstrate Paystack's hosted test checkout, set `PAYSTACK_TEST_SECRET_KEY` to a Paystack test secret in Vercel. Live keys are rejected. Set `BOOKING_DEMO_ORIGIN` to the site's origin if visitors use a custom domain. Otherwise the Vercel deployment URL is used. For local testing, set the origin to `http://localhost:3000`.
 
-Checkout uses a fixed sample email and a server-set amount. The server checks the Paystack transaction status, test mode, reference, amount, currency and sample email before showing a verified test receipt. The site forwards no guest form data to Paystack.
+Checkout uses a fixed sample email. The server validates the room, dates and payment method, then calculates the test amount from the room rate and number of nights. The server checks the Paystack transaction status, test mode, reference, amount, currency and sample email before showing a verified test receipt. The site forwards no guest form data to Paystack.
 
 Real reservations require approved room inventory and rates, an authorized hotel merchant account, persistent booking records, a verified payment webhook and agreed cancellation, refund and confirmation procedures.
