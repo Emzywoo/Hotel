@@ -13,7 +13,7 @@ const number = (index: number) => String(index + 1).padStart(2, "0");
 
 export function Hero() {
   const [slide, setSlide] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(true);
   const [paused, setPaused] = useState(false);
   const reducedMotion = useReducedMotion();
 
