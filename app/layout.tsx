@@ -8,15 +8,17 @@ import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
-const deploymentHost = process.env.VERCEL_URL;
+const siteUrl = "https://hotel-iota-tawny.vercel.app";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(deploymentHost ? `https://${deploymentHost}` : "http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   title: { default: "Sants Hotel, Asaba | Website Proposal", template: "%s | Sants Hotel, Asaba" },
   description: "An independent website proposal for Sants Hotel in Asaba, Delta State, Nigeria.",
   openGraph: {
+    title: "Sants Hotel, Asaba",
+    siteName: "Sants Hotel, Asaba",
+    description: "Explore the room concepts, location and sample booking flow for Sants Hotel.",
     type: "website",
-    siteName: "Sants Hotel Website Proposal",
     locale: "en_NG",
   },
   twitter: { card: "summary_large_image" },
