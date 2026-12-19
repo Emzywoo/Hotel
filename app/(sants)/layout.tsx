@@ -20,9 +20,15 @@ export const metadata: Metadata = {
     description: "Explore the room concepts, location and sample booking flow for Sants Hotel.",
     type: "website",
     locale: "en_NG",
+    images: [{
+      url: "/opengraph-image.jpg?opengraph-image.07js2xvlx6gcz.jpg",
+      type: "image/jpeg", width: 1200, height: 630,
+      alt: "Sants Hotel, Asaba. Independent website proposal with an illustrative hotel lobby.",
+    }],
   },
   twitter: { card: "summary_large_image" },
   robots: { index: false, follow: false },
+  icons: { icon: { url: "/icon.svg?icon.3sgysgqz38xb-.svg", type: "image/svg+xml", sizes: "any" } },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -62,3 +62,11 @@ To demonstrate Paystack's hosted test checkout, set `PAYSTACK_TEST_SECRET_KEY` t
 Checkout uses a fixed sample email. The server validates the room, dates and payment method, then calculates the test amount from the room rate and number of nights. The server checks the Paystack transaction status, test mode, reference, amount, currency and sample email before showing a verified test receipt. The site forwards no guest form data to Paystack.
 
 Real reservations require approved room inventory and rates, an authorized hotel merchant account, persistent booking records, a verified payment webhook and agreed cancellation, refund and confirmation procedures.
+
+## Prince Positive proposal
+
+The artist demo lives at `/demos/prince-positive`. Sants retains its original root site, booking paths and share image URL.
+
+The supplied Prince Positive event flyer is the source for the artist's name, event types, Asaba focus and WhatsApp number. Confirm contact ownership and publishing approval with the artist. The website links to indexed [Control Concert footage](https://www.youtube.com/watch?v=DJXmbVhwl1Y) and a [public Asaba clip](https://www.instagram.com/reel/DdRc87nIWlY/). The hero and share card use an original generated stage image labelled as illustrative. The draft form runs in the browser and hands off to WhatsApp only on visitor action.
+
+If a second public Vercel domain is attached to this project, set the build environment variable `PRINCE_POSITIVE_SITE_URL` to that domain's HTTPS origin and redeploy. Requests to its homepage render Prince Positive and its share image uses that domain. Sants stays on the existing domain.
