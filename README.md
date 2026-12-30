@@ -69,4 +69,10 @@ The artist demo lives at `/demos/prince-positive`. Sants retains its original ro
 
 The supplied Prince Positive event flyer is the source for the artist's name, event types, Asaba focus and WhatsApp number. Confirm contact ownership and publishing approval with the artist. The website links to indexed [Control Concert footage](https://www.youtube.com/watch?v=DJXmbVhwl1Y) and a [public Asaba clip](https://www.instagram.com/reel/DdRc87nIWlY/). The hero and share card use an original generated stage image labelled as illustrative. The draft form runs in the browser and hands off to WhatsApp only on visitor action.
 
-If a second public Vercel domain is attached to this project, set the build environment variable `PRINCE_POSITIVE_SITE_URL` to that domain's HTTPS origin and redeploy. Requests to its homepage render Prince Positive and its share image uses that domain. Sants stays on the existing domain.
+The artist homepage also resolves at `https://prince-positive-sax.vercel.app/`. To use a different attached domain, set the build environment variable `PRINCE_POSITIVE_SITE_URL` to its HTTPS origin and redeploy. The Sants homepage remains on its original domain.
+
+### Artist Studio and performance checkout
+
+Prince Positive’s performance cards open a three-step checkout with example NGN rates, sample card or transfer payments, a downloadable receipt and a real WhatsApp quote link. Payment is simulated. No card or bank details are requested, and a sample order does not reserve a date.
+
+Use `/demos/prince-positive/admin` to open Artist Studio. Create a draft or publish an update with an optional cover photo to the public Artist updates section, edit or unpublish it, and mark sample booking orders Reviewed or Closed. Posts and orders are stored in the visitor’s browser. Preview access is intentionally public.

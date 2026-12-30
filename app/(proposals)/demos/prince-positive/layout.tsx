@@ -5,8 +5,8 @@ import type { ReactNode } from "react";
 import { prince } from "./artist";
 import styles from "./site.module.css";
 
-const description = "Prince Positive, recording and performing saxophonist in Asaba. Watch a performance and prepare a booking enquiry.";
-const shareImage = prince.url + "/share.jpg";
+const description = "Prince Positive, recording and performing saxophonist in Asaba. Explore performance packages, watch live clips and try the booking checkout.";
+const shareImage = prince.shareImage;
 
 export const metadata: Metadata = {
   title: { default: "Prince Positive · Live Sax in Asaba", template: "%s · Prince Positive" },
@@ -32,8 +32,9 @@ export default function PrinceLayout({ children }: { children: ReactNode }) {
           <Link className={styles.wordmark} href={prince.path}>Prince<span>Positive</span></Link>
           <nav aria-label="Main navigation">
             <Link href={prince.path + "#live"}>Watch</Link>
-            <Link href={prince.path + "#events"}>Events</Link>
-            <Link className={styles.navBook} href={prince.path + "/book"}>Check availability <ArrowUpRight size={16} aria-hidden="true" /></Link>
+            <Link href={prince.path + "#events"}>Packages</Link>
+            <Link href={prince.path + "/admin"}>Artist Studio</Link>
+            <Link className={styles.navBook} href={prince.path + "/book"}>Book a set <ArrowUpRight size={16} aria-hidden="true" /></Link>
           </nav>
         </div>
       </header>

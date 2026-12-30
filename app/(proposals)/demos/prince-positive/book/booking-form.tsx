@@ -1,91 +1,140 @@
 "use client";
 
-import { ArrowLeft, ArrowUpRight, Check, Copy, MessageCircle } from "lucide-react";
-import { useRef, useState, type FormEvent } from "react";
-import { occasions, prince } from "../artist";
+import { ArrowLeft, ArrowRight, Check, CreditCard, Download, Landmark, LoaderCircle, MessageCircle } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { formatEventDate, money, occasions, prince, type Occasion } from "../artist";
+import { updateStudio, type Order } from "../studio-store";
 import styles from "../site.module.css";
 
-type Draft = { event: string; date: string; place: string; time: string; notes: string };
-const copyLabels = { idle: "Copy enquiry", copied: "Copied", manual: "Select and copy the message below" };
+const stages = ["Event details", "Checkout", "Receipt"] as const;
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("en-NG", { dateStyle: "long", timeZone: "UTC" })
-    .format(new Date(value + "T00:00:00Z"));
-}
-
-export function BookingForm({ initialEvent, minDate }: { initialEvent: string; minDate: string }) {
-  const [values, setValues] = useState<Draft>({ event: initialEvent, date: "", place: "", time: "", notes: "" });
-  const [review, setReview] = useState(false);
-  const [copyStatus, setCopyStatus] = useState<keyof typeof copyLabels>("idle");
+export function BookingForm({ initialEvent, minDate }: { initialEvent: Occasion["id"]; minDate: string }) {
+  const [eventId, setEventId] = useState(initialEvent);
+  const [step, setStep] = useState(0);
+  const [details, setDetails] = useState({ name: "", eventDate: "", city: "", notes: "" });
+  const [method, setMethod] = useState<Order["method"]>("Card");
+  const [busy, setBusy] = useState(false);
+  const [order, setOrder] = useState<Order | null>(null);
+  const [error, setError] = useState("");
+  const timer = useRef<number | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const event = occasions.find((option) => option.id === values.event)?.label ?? "Other celebration";
-  const setField = (field: keyof Draft, value: string) => setValues((previous) => ({ ...previous, [field]: value }));
+  const option = occasions.find(item => item.id === eventId) ?? occasions[0];
 
-  function showReview(nextReview: boolean) {
-    setReview(nextReview);
-    setCopyStatus("idle");
+  useEffect(() => () => {
+    if (timer.current !== null) window.clearTimeout(timer.current);
+  }, []);
+
+  function showStep(next: number) {
+    setStep(next);
     requestAnimationFrame(() => heading.current?.focus());
   }
 
-  function reviewEnquiry(event: FormEvent<HTMLFormElement>) {
+  function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (values.date < minDate || !values.place.trim() || !values.event) return;
-    showReview(true);
-  }
-
-  if (review) {
-    const message = [
-      "Hi Prince Positive, I'd like to check your availability for a live sax performance.",
-      "Event: " + event,
-      "Date: " + formatDate(values.date),
-      "Location: " + values.place.trim(),
-      values.time ? "Preferred set time (WAT): " + values.time : "",
-      values.notes.trim() ? "Event details: " + values.notes.trim() : "",
-      "Could you let me know if you're available and share a quote?",
-    ].filter(Boolean).join("\n");
-
-    async function copy() {
-      try {
-        await navigator.clipboard.writeText(message);
-        setCopyStatus("copied");
-      } catch {
-        setCopyStatus("manual");
-      }
+    if (!details.name.trim() || !details.city.trim() || details.eventDate < minDate) {
+      setError("Enter a name, a venue or city, and a date from today onward.");
+      return;
     }
-
-    return <section className={styles.panel} aria-labelledby="enquiry-heading">
-      <h2 id="enquiry-heading" ref={heading} tabIndex={-1}>Review your enquiry</h2>
-      <dl className={styles.summary}>
-        <div><dt>Occasion</dt><dd>{event}</dd></div>
-        <div><dt>Date</dt><dd>{formatDate(values.date)}</dd></div>
-        <div><dt>Location</dt><dd>{values.place.trim()}</dd></div>
-      </dl>
-      <p className={styles.note}>WhatsApp opens with your draft so you can review it again before sending. Availability and fees are confirmed by the artist.</p>
-      <div className={styles.actions}>
-        <a className={styles.button} href={prince.whatsapp + "?text=" + encodeURIComponent(message)}><MessageCircle size={18} aria-hidden="true" /> Open WhatsApp draft</a>
-        <button className={styles.textLink} type="button" onClick={copy}>{copyStatus === "copied" ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}{copyLabels[copyStatus]}</button>
-      </div>
-      {copyStatus === "manual" && <label>Your enquiry<textarea readOnly rows={7} value={message} onFocus={(event) => event.target.select()} /></label>}
-      <button className={styles.textLink} type="button" onClick={() => showReview(false)}><ArrowLeft size={17} aria-hidden="true" /> Edit details</button>
-    </section>;
+    setError("");
+    showStep(1);
   }
 
-  return <form className={styles.panel} onSubmit={reviewEnquiry} aria-labelledby="enquiry-heading">
-    <h2 id="enquiry-heading" ref={heading} tabIndex={-1}>Your event details</h2>
-    <div className={styles.fields}>
-      <label>Event type<select required value={values.event} onChange={(event) => setField("event", event.target.value)}>
-        <option value="" disabled>Choose an occasion</option>
-        {occasions.map((event) => <option key={event.id} value={event.id}>{event.label}</option>)}
-        <option value="other">Other celebration</option>
+  function complete(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (timer.current !== null || order) return;
+    setBusy(true);
+    setError("");
+    timer.current = window.setTimeout(() => {
+      const receipt: Order = {
+        reference: "PP-" + window.crypto.randomUUID().slice(0, 8).toUpperCase(),
+        packageId: option.id,
+        eventDate: details.eventDate,
+        city: details.city.trim(),
+        name: details.name.trim(),
+        notes: details.notes.trim(),
+        method,
+        total: option.rate,
+        status: "New",
+      };
+      try {
+        updateStudio(data => ({ ...data, orders: [receipt, ...data.orders] }));
+      } catch {
+        setError("This browser’s storage is full. The sample order was not saved.");
+        setBusy(false);
+        timer.current = null;
+        return;
+      }
+      setOrder(receipt);
+      setBusy(false);
+      timer.current = null;
+      showStep(2);
+    }, 850);
+  }
+
+  function download(receipt: Order) {
+    const lines = [
+      "PRINCE POSITIVE · SAMPLE CHECKOUT RECEIPT",
+      receipt.reference,
+      option.label + " · " + money(receipt.total),
+      "Event date: " + formatEventDate(receipt.eventDate),
+      "Payment method: " + receipt.method + " (simulated)",
+      "No money was collected. Artist availability is unconfirmed.",
+    ];
+    const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = receipt.reference + "-receipt.txt";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  const whatsapp = details.eventDate && details.city.trim() ? prince.whatsapp + "?text=" + encodeURIComponent(
+    `Hi Prince Positive, are you available for a live sax performance?\nSet: ${option.label}\nDate: ${formatEventDate(details.eventDate)}\nVenue or city: ${details.city.trim()}${details.notes.trim() ? "\nDetails: " + details.notes.trim() : ""}`,
+  ) : prince.whatsapp;
+
+  return <div className={styles.checkoutShell}>
+    <ol className={styles.stepper} aria-label="Booking progress">{stages.map((stage, index) => <li key={stage} aria-current={index === step ? "step" : undefined}><span>{index < step ? <Check size={15} /> : index + 1}</span>{stage}</li>)}</ol>
+    {order ? <section className={styles.panel}>
+      <span className={styles.successMark}><Check size={26} aria-hidden="true" /></span>
+      <h2 ref={heading} tabIndex={-1}>Checkout complete</h2>
+      <p>{option.label} · {money(order.total)}</p>
+      <p className={styles.reference}>{order.reference}</p>
+      <p className={styles.note}>This sample order is in the Artist Studio. No money was collected and the artist hasn’t confirmed your date.</p>
+      <div className={styles.actions}><button className={styles.button} type="button" onClick={() => download(order)}><Download size={17} /> Download sample receipt</button><a className={styles.textLink} href={whatsapp}><MessageCircle size={18} /> Ask about this date</a></div>
+    </section> : step === 1 ? <form onSubmit={complete} className={styles.panel} aria-busy={busy}>
+      <h2 ref={heading} tabIndex={-1}>Review your order</h2>
+      <dl className={styles.summary}>
+        <div><dt>Package</dt><dd>{option.label}</dd></div>
+        <div><dt>Date</dt><dd>{formatEventDate(details.eventDate)}</dd></div>
+        <div><dt>Location</dt><dd>{details.city}</dd></div>
+        <div><dt>Sample total</dt><dd>{money(option.rate)}</dd></div>
+      </dl>
+      <fieldset className={styles.methods} disabled={busy}><legend>Payment method</legend>
+        {(["Card", "Bank transfer"] as const).map(item => {
+          const Icon = item === "Card" ? CreditCard : Landmark;
+          return <label key={item}><input type="radio" name="payment" checked={method === item} onChange={() => setMethod(item)} /><Icon size={19} aria-hidden="true" /> {item}</label>;
+        })}
+      </fieldset>
+      {error && <p role="alert" className={styles.notice}>{error}</p>}
+      <p className={styles.notice}>Test checkout. No real card details or bank transfer required.</p>
+      <div className={styles.actions}>
+        <button className={styles.button} type="submit" disabled={busy}>{busy ? <LoaderCircle className={styles.spinner} size={17} /> : <ArrowRight size={17} />} {busy ? "Processing sample payment…" : "Complete test payment"}</button>
+        <button className={styles.textLink} type="button" disabled={busy} onClick={() => showStep(0)}><ArrowLeft size={17} /> Edit event details</button>
+      </div>
+    </form> : <form className={styles.panel} onSubmit={review}>
+      <h2 ref={heading} tabIndex={-1}>Your event details</h2>
+      <label>Performance package<select value={eventId} onChange={event => setEventId(event.target.value as Occasion["id"])}>
+        {occasions.map(item => <option key={item.id} value={item.id}>{item.label} · {money(item.rate)}</option>)}
       </select></label>
-      <label>Event date<input type="date" required min={minDate} value={values.date} onChange={(event) => setField("date", event.target.value)} /></label>
-    </div>
-    <div className={styles.fields}>
-      <label>City or venue<input required pattern=".*\S.*" maxLength={100} value={values.place} onChange={(event) => setField("place", event.target.value)} placeholder="e.g. Asaba, Delta State" /></label>
-      <label>Preferred set time <small>Optional · WAT</small><input type="time" value={values.time} onChange={(event) => setField("time", event.target.value)} /></label>
-    </div>
-    <label>Tell us more <small>Optional</small><textarea maxLength={350} rows={3} value={values.notes} onChange={(event) => setField("notes", event.target.value)} placeholder="How should the sax performance fit into your event?" /></label>
-    <button className={styles.button} type="submit">Review enquiry <ArrowUpRight size={18} aria-hidden="true" /></button>
-    <p className={styles.note}>This independent proposal prepares your message in the browser. The form does not place a reservation.</p>
-  </form>;
+      <div className={styles.fields}>
+        <label>Name<input value={details.name} onChange={event => setDetails({ ...details, name: event.target.value })} required maxLength={64} placeholder="Use a sample name" /></label>
+        <label>Event date<input type="date" value={details.eventDate} onChange={event => setDetails({ ...details, eventDate: event.target.value })} required min={minDate} /></label>
+      </div>
+      <label>Venue or city<input value={details.city} onChange={event => setDetails({ ...details, city: event.target.value })} required maxLength={100} placeholder="e.g. Asaba, Delta State" /></label>
+      <label>Event notes <small>Optional</small><textarea rows={3} maxLength={350} value={details.notes} onChange={event => setDetails({ ...details, notes: event.target.value })} placeholder="Occasion, preferred set time and anything else we should know" /></label>
+      {error && <p role="alert" className={styles.notice}>{error}</p>}
+      <div className={styles.total}><span>Sample package total</span><strong>{money(option.rate)}</strong></div>
+      <div className={styles.actions}><button className={styles.button} type="submit">Continue to checkout <ArrowRight size={17} /></button><a className={styles.textLink} href={whatsapp}><MessageCircle size={18} /> Ask for a real quote</a></div>
+    </form>}
+  </div>;
 }
